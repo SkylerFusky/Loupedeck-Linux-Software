@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:3001;"
+    />
+    <title>Loupedeck Controller</title>
+    <link rel="stylesheet" href="desktop.css" />
+  </head>
+  <body>
+    <div class="app-header">
+      <div class="app-title">
+        <h1>🎛️ Loupedeck Controller</h1>
+        <div
+          id="versionInfo"
+          class="version-info"
+          style="margin: 0; padding: 4px 8px; font-size: 11px"
+        ></div>
+      </div>
+
+      <div class="app-controls">
+        <div id="status" class="status-indicator">
+          <div class="status-dot"></div>
+          <span>Loading...</span>
+        </div>
+
+        <div class="electron-controls">
+          <button
+            class="btn btn-secondary"
+            onclick="openWebInterface()"
+            title="Open in Browser"
+          >
+            🌐 Web
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="device-controls">
+        <div class="brightness-control">
+          <label for="brightness">💡 Brightness:</label>
+          <input
+            type="range"
+            id="brightness"
+            min="0"
+            max="1"
+            step="0.1"
+            value="1"
+            onchange="setBrightness(this.value)"
+            style="flex: 1"
+          />
+          <span id="brightnessValue">100%</span>
+        </div>
+      </div>
+
+      <div class="main-content">
+        <div class="sidebar">
+          <h3>📄 Pages</h3>
+          <ul id="pageList" class="page-list">
+            <li class="loading">Loading pages...</li>
+          </ul>
+          <button
+            class="btn btn-primary"
+            onclick="createNewPage()"
+            style="width: 100%; margin-top: 15px"
+          >
+            ➕ New Page
+          </button>
+        </div>
+
+        <div class="content">
+          <div id="pageContent">
+            <div class="loading">Select a page to edit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for creating new page -->
+    <div id="pageModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Create New Page</h3>
+          <button class="modal-close" onclick="closePageModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="pageId">Page ID (number):</label>
+            <input type="number" id="pageId" class="form-control" min="0" placeholder="Enter page ID">
+          </div>
+          <div class="form-group">
+            <label for="pageName">Page Name:</label>
+            <input type="text" id="pageName" class="form-control" placeholder="Enter page name">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closePageModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmCreatePage()">Create Page</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for adding knobs -->
+    <div id="knobModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Add Knob</h3>
+          <button class="modal-close" onclick="closeKnobModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="knobSelect">Select Knob Position:</label>
+            <select id="knobSelect" class="form-control">
+              <option value="">Choose a position...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="knobText">Display Text:</label>
+            <input type="text" id="knobText" class="form-control" placeholder="Knob label">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeKnobModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmAddKnob()">Add Knob</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for adding elements -->
+    <div id="elementModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Add Screen Element</h3>
+          <button class="modal-close" onclick="closeElementModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="elementPosition">Position (1-12):</label>
+            <input type="number" id="elementPosition" class="form-control" min="1" max="12" placeholder="Enter position">
+          </div>
+          <div class="form-group">
+            <label for="elementText">Display Text:</label>
+            <input type="text" id="elementText" class="form-control" placeholder="Button label">
+          </div>
+          <div class="form-group">
+            <label for="elementType">Type:</label>
+            <select id="elementType" class="form-control">
+              <option value="BUTTON">🔘 Button</option>
+              <option value="TOGGLE">🔄 Toggle</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="elementColor">Background Color:</label>
+            <input type="color" id="elementColor" class="form-control" value="#667eea">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeElementModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmAddElement()">Add Element</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="desktop.js"></script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+#!/bin/bash
+
+# Loupedeck Controller AppImage Wrapper
+# This script sets up the environment before launching the actual AppImage
+
+# Get the directory where this script is located (should be same as AppImage)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APPIMAGE_PATH="$SCRIPT_DIR/Loupedeck Controller-4.2.0.AppImage"
+
+echo "🚀 Starting Loupedeck Controller with stability optimizations..."
+
+# Set environment variables for better Electron stability
+export ELECTRON_DISABLE_SECURITY_WARNINGS=true
+export ELECTRON_NO_ATTACH_CONSOLE=true
+export ELECTRON_ENABLE_LOGGING=true
+export ELECTRON_DISABLE_GPU=true
+
+# Check and fix /dev/shm permissions if needed (Linux only)
+if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+    if [ -d "/dev/shm" ] && [ ! -w "/dev/shm" ]; then
+        echo "⚠️  /dev/shm needs write permissions for stability"
+        echo "   Please run: sudo chmod 1777 /dev/shm"
+    fi
+
+    # Create a temporary directory for shared memory if needed
+    if [ ! -d "/tmp/electron-shm" ]; then
+        mkdir -p /tmp/electron-shm
+        chmod 1777 /tmp/electron-shm 2>/dev/null || true
+    fi
+fi
+
+# Kill any existing backend processes
+echo "🧹 Cleaning up existing processes..."
+pkill -f "index-with-backend.cjs" 2>/dev/null || true
+pkill -f "loupedeck" 2>/dev/null || true
+
+# Wait for processes to terminate
+sleep 2
+
+# Launch the AppImage with stability flags
+if [ -f "$APPIMAGE_PATH" ]; then
+    echo "📱 Launching Loupedeck Controller..."
+    exec "$APPIMAGE_PATH" \
+        --no-sandbox \
+        --disable-gpu \
+        --disable-dev-shm-usage \
+        --disable-shared-memory \
+        --use-gl=swiftshader \
+        --disable-accelerated-2d-canvas \
+        --disable-web-security \
+        --ignore-gpu-blacklist \
+        --disable-gpu-sandbox \
+        "$@"
+else
+    echo "❌ AppImage not found at: $APPIMAGE_PATH"
+    exit 1
+fi

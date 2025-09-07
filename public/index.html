@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loupedeck Configuration Manager</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: #f5f7fa;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .header {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .header h1 {
+        color: #2d3748;
+        margin-bottom: 10px;
+      }
+
+      .status {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin: 15px 0;
+        font-weight: 500;
+      }
+
+      .connected {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .disconnected {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f1b0b7;
+      }
+
+      .main-content {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 30px;
+      }
+
+      .sidebar {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        height: fit-content;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .sidebar h3 {
+        margin-bottom: 15px;
+        color: #2d3748;
+      }
+
+      .page-list {
+        list-style: none;
+      }
+
+      .page-item {
+        padding: 10px 15px;
+        margin: 5px 0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.2s;
+        border: 1px solid transparent;
+      }
+
+      .page-item:hover {
+        background: #f7fafc;
+      }
+
+      .page-item.active {
+        background: #3182ce;
+        color: white;
+      }
+
+      .content {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 30px;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 20px;
+      }
+
+      .section {
+        margin-bottom: 40px;
+      }
+
+      .section h3 {
+        margin-bottom: 20px;
+        color: #2d3748;
+        border-bottom: 2px solid #3182ce;
+        padding-bottom: 10px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 20px;
+      }
+
+      .knobs-grid {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      }
+
+      .elements-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+
+      .card {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 20px;
+        background: #f9f9f9;
+      }
+
+      .card h4 {
+        margin-bottom: 15px;
+        color: #2d3748;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+        color: #4a5568;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #cbd5e0;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #3182ce;
+        box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s;
+        margin-right: 10px;
+      }
+
+      .btn-primary {
+        background: #3182ce;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #2c5aa0;
+      }
+
+      .btn-secondary {
+        background: #e2e8f0;
+        color: #4a5568;
+      }
+
+      .btn-secondary:hover {
+        background: #cbd5e0;
+      }
+
+      .btn-danger {
+        background: #e53e3e;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background: #c53030;
+      }
+
+      .btn-success {
+        background: #38a169;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #2f855a;
+      }
+
+      .device-controls {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #718096;
+      }
+
+      .error {
+        background: #fed7d7;
+        color: #9b2c2c;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+      }
+
+      .success {
+        background: #c6f6d5;
+        color: #22543d;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🎛️ Loupedeck Configuration Manager</h1>
+        <p>Manage your Loupedeck device pages, knobs, and screen elements</p>
+        <div id="status" class="status">Loading...</div>
+
+        <div class="device-controls">
+          <button class="btn btn-primary" onclick="refreshDevice()">
+            🔄 Refresh Device
+          </button>
+          <button class="btn btn-secondary" onclick="goToPage()">
+            📄 Go to Page
+          </button>
+          <input
+            type="range"
+            id="brightness"
+            min="0"
+            max="1"
+            step="0.1"
+            value="1"
+            onchange="setBrightness(this.value)"
+          />
+          <label for="brightness">💡 Brightness</label>
+        </div>
+      </div>
+
+      <div class="main-content">
+        <div class="sidebar">
+          <h3>Pages</h3>
+          <ul id="pageList" class="page-list">
+            <li class="loading">Loading pages...</li>
+          </ul>
+          <button
+            class="btn btn-primary"
+            onclick="createNewPage()"
+            style="width: 100%; margin-top: 15px"
+          >
+            + New Page
+          </button>
+        </div>
+
+        <div class="content">
+          <div id="pageContent">
+            <div class="loading">Select a page to edit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let currentPageId = null;
+      let pages = [];
+      let currentPageData = null;
+
+      // API helper functions
+      async function apiCall(endpoint, options = {}) {
+        try {
+          const response = await fetch(`/api${endpoint}`, {
+            headers: {
+              "Content-Type": "application/json",
+              ...options.headers,
+            },
+            ...options,
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+
+          return await response.json();
+        } catch (error) {
+          showError(`API Error: ${error.message}`);
+          throw error;
+        }
+      }
+
+      // UI helper functions
+      function showError(message) {
+        const existing = document.querySelector(".error");
+        if (existing) existing.remove();
+
+        const error = document.createElement("div");
+        error.className = "error";
+        error.textContent = message;
+        document.querySelector(".header").appendChild(error);
+
+        setTimeout(() => error.remove(), 5000);
+      }
+
+      function showSuccess(message) {
+        const existing = document.querySelector(".success");
+        if (existing) existing.remove();
+
+        const success = document.createElement("div");
+        success.className = "success";
+        success.textContent = message;
+        document.querySelector(".header").appendChild(success);
+
+        setTimeout(() => success.remove(), 3000);
+      }
+
+      // Device status and controls
+      async function updateStatus() {
+        try {
+          const status = await apiCall("/device/status");
+          const statusDiv = document.getElementById("status");
+
+          if (status.connected) {
+            statusDiv.className = "status connected";
+            statusDiv.innerHTML = `✅ Connected to ${status.deviceType} - Current Page: ${status.currentPage}`;
+          } else {
+            statusDiv.className = "status disconnected";
+            statusDiv.innerHTML = "❌ Device not connected";
+          }
+        } catch (error) {
+          const statusDiv = document.getElementById("status");
+          statusDiv.className = "status disconnected";
+          statusDiv.innerHTML = "❌ Error connecting to API";
+        }
+      }
+
+      async function refreshDevice() {
+        try {
+          await apiCall("/device/refresh", { method: "POST" });
+          showSuccess("Device refreshed successfully");
+        } catch (error) {
+          // Error already shown by apiCall
+        }
+      }
+
+      async function goToPage() {
+        const pageId = prompt("Enter page number:");
+        if (pageId !== null) {
+          try {
+            await apiCall(`/device/page/${pageId}`, { method: "POST" });
+            showSuccess(`Switched to page ${pageId}`);
+            updateStatus();
+          } catch (error) {
+            // Error already shown by apiCall
+          }
+        }
+      }
+
+      async function setBrightness(level) {
+        try {
+          await apiCall(`/device/brightness/${level}`, { method: "POST" });
+        } catch (error) {
+          // Error already shown by apiCall
+        }
+      }
+
+      // Page management
+      async function loadPages() {
+        try {
+          pages = await apiCall("/pages");
+          renderPageList();
+        } catch (error) {
+          document.getElementById("pageList").innerHTML =
+            '<li style="color: red;">Error loading pages</li>';
+        }
+      }
+
+      function renderPageList() {
+        const pageList = document.getElementById("pageList");
+        pageList.innerHTML = pages
+          .map(
+            (page) =>
+              `<li class="page-item ${
+                page.id === currentPageId ? "active" : ""
+              }" 
+                     onclick="selectPage(${page.id})">
+                    Page ${page.id}${page.name ? ` - ${page.name}` : ""}
+                </li>`
+          )
+          .join("");
+      }
+
+      async function selectPage(pageId) {
+        currentPageId = pageId;
+        try {
+          currentPageData = await apiCall(`/pages/${pageId}`);
+          renderPageContent();
+          renderPageList(); // Update active state
+        } catch (error) {
+          document.getElementById("pageContent").innerHTML =
+            '<div class="error">Error loading page</div>';
+        }
+      }
+
+      function renderPageContent() {
+        if (!currentPageData) return;
+
+        const content = document.getElementById("pageContent");
+        content.innerHTML = `
+                <div class="page-header">
+                    <div>
+                        <h2>Page ${currentPageData.id}</h2>
+                        <input type="text" value="${
+                          currentPageData.name || ""
+                        }" placeholder="Page name" 
+                               onchange="updatePageName(this.value)" style="margin-top: 10px;">
+                    </div>
+                    <div class="device-controls">
+                        <button class="btn btn-success" onclick="goToCurrentPage()">📱 Go to this page</button>
+                        <button class="btn btn-danger" onclick="deletePage()">🗑️ Delete Page</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Knobs</h3>
+                    <div class="grid knobs-grid" id="knobsGrid">
+                        ${renderKnobs()}
+                    </div>
+                    <button class="btn btn-primary" onclick="addKnob()" style="margin-top: 15px;">+ Add Knob</button>
+                </div>
+
+                <div class="section">
+                    <h3>Screen Elements</h3>
+                    <div class="grid elements-grid" id="elementsGrid">
+                        ${renderElements()}
+                    </div>
+                    <button class="btn btn-primary" onclick="addElement()" style="margin-top: 15px;">+ Add Element</button>
+                </div>
+            `;
+      }
+
+      function renderKnobs() {
+        if (!currentPageData.knobs || currentPageData.knobs.length === 0) {
+          return '<div style="grid-column: 1/-1; text-align: center; color: #718096; padding: 40px;">No knobs configured</div>';
+        }
+
+        return currentPageData.knobs
+          .map(
+            (knob) => `
+                <div class="card">
+                    <h4>Knob: ${knob.knob_id}</h4>
+                    <div class="form-group">
+                        <label>Text</label>
+                        <input type="text" value="${
+                          knob.text || ""
+                        }" onchange="updateKnob(${
+              knob.id
+            }, 'text', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Rotate Up Action</label>
+                        <select onchange="updateKnobAction(${
+                          knob.id
+                        }, 'asc', 'type', this.value)">
+                            <option value="">None</option>
+                            <option value="LINK" ${
+                              knob.action_asc_type === "LINK" ? "selected" : ""
+                            }>Open Link</option>
+                            <option value="CMD" ${
+                              knob.action_asc_type === "CMD" ? "selected" : ""
+                            }>Run Command</option>
+                            <option value="KEY" ${
+                              knob.action_asc_type === "KEY" ? "selected" : ""
+                            }>Send Key</option>
+                            <option value="PAGE" ${
+                              knob.action_asc_type === "PAGE" ? "selected" : ""
+                            }>Go to Page</option>
+                        </select>
+                        <input type="text" placeholder="Action payload" value="${
+                          knob.action_asc_payload || ""
+                        }" 
+                               onchange="updateKnobAction(${
+                                 knob.id
+                               }, 'asc', 'payload', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Rotate Down Action</label>
+                        <select onchange="updateKnobAction(${
+                          knob.id
+                        }, 'desc', 'type', this.value)">
+                            <option value="">None</option>
+                            <option value="LINK" ${
+                              knob.action_desc_type === "LINK" ? "selected" : ""
+                            }>Open Link</option>
+                            <option value="CMD" ${
+                              knob.action_desc_type === "CMD" ? "selected" : ""
+                            }>Run Command</option>
+                            <option value="KEY" ${
+                              knob.action_desc_type === "KEY" ? "selected" : ""
+                            }>Send Key</option>
+                            <option value="PAGE" ${
+                              knob.action_desc_type === "PAGE" ? "selected" : ""
+                            }>Go to Page</option>
+                        </select>
+                        <input type="text" placeholder="Action payload" value="${
+                          knob.action_desc_payload || ""
+                        }" 
+                               onchange="updateKnobAction(${
+                                 knob.id
+                               }, 'desc', 'payload', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Press Action</label>
+                        <select onchange="updateKnobAction(${
+                          knob.id
+                        }, 'press', 'type', this.value)">
+                            <option value="">None</option>
+                            <option value="LINK" ${
+                              knob.action_press_type === "LINK"
+                                ? "selected"
+                                : ""
+                            }>Open Link</option>
+                            <option value="CMD" ${
+                              knob.action_press_type === "CMD" ? "selected" : ""
+                            }>Run Command</option>
+                            <option value="KEY" ${
+                              knob.action_press_type === "KEY" ? "selected" : ""
+                            }>Send Key</option>
+                            <option value="PAGE" ${
+                              knob.action_press_type === "PAGE"
+                                ? "selected"
+                                : ""
+                            }>Go to Page</option>
+                        </select>
+                        <input type="text" placeholder="Action payload" value="${
+                          knob.action_press_payload || ""
+                        }" 
+                               onchange="updateKnobAction(${
+                                 knob.id
+                               }, 'press', 'payload', this.value)">
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteKnob(${
+                      knob.id
+                    })">Delete</button>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      function renderElements() {
+        if (
+          !currentPageData.screenElements ||
+          currentPageData.screenElements.length === 0
+        ) {
+          return '<div style="grid-column: 1/-1; text-align: center; color: #718096; padding: 40px;">No screen elements configured</div>';
+        }
+
+        return currentPageData.screenElements
+          .map(
+            (element) => `
+                <div class="card">
+                    <h4>Element ${element.element_id}</h4>
+                    <div class="form-group">
+                        <label>Element ID (1-12)</label>
+                        <input type="number" min="1" max="12" value="${
+                          element.element_id
+                        }" 
+                               onchange="updateElement(${
+                                 element.id
+                               }, 'element_id', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select onchange="updateElement(${
+                          element.id
+                        }, 'type', this.value)">
+                            <option value="BUTTON" ${
+                              element.type === "BUTTON" ? "selected" : ""
+                            }>Button</option>
+                            <option value="TOGGLE" ${
+                              element.type === "TOGGLE" ? "selected" : ""
+                            }>Toggle</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Text</label>
+                        <input type="text" value="${
+                          element.text || ""
+                        }" onchange="updateElement(${
+              element.id
+            }, 'text', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Color</label>
+                        <input type="color" value="${
+                          element.colour || "#ffffff"
+                        }" onchange="updateElement(${
+              element.id
+            }, 'colour', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Action Type</label>
+                        <select onchange="updateElementAction(${
+                          element.id
+                        }, 'type', this.value)">
+                            <option value="">None</option>
+                            <option value="LINK" ${
+                              element.action_type === "LINK" ? "selected" : ""
+                            }>Open Link</option>
+                            <option value="CMD" ${
+                              element.action_type === "CMD" ? "selected" : ""
+                            }>Run Command</option>
+                            <option value="KEY" ${
+                              element.action_type === "KEY" ? "selected" : ""
+                            }>Send Key</option>
+                            <option value="PAGE" ${
+                              element.action_type === "PAGE" ? "selected" : ""
+                            }>Go to Page</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Action Payload</label>
+                        <input type="text" value="${
+                          element.action_payload || ""
+                        }" 
+                               onchange="updateElementAction(${
+                                 element.id
+                               }, 'payload', this.value)">
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteElement(${
+                      element.id
+                    })">Delete</button>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      // CRUD operations
+      async function updatePageName(name) {
+        try {
+          await apiCall(`/pages/${currentPageId}`, {
+            method: "PUT",
+            body: JSON.stringify({ name }),
+          });
+          showSuccess("Page name updated");
+          loadPages();
+        } catch (error) {
+          // Error already shown
+        }
+      }
+
+      async function goToCurrentPage() {
+        try {
+          await apiCall(`/device/page/${currentPageId}`, { method: "POST" });
+          showSuccess(`Switched to page ${currentPageId}`);
+          updateStatus();
+        } catch (error) {
+          // Error already shown
+        }
+      }
+
+      async function createNewPage() {
+        const id = prompt("Enter page ID (number):");
+        const name = prompt("Enter page name:");
+
+        if (id !== null) {
+          try {
+            await apiCall("/pages", {
+              method: "POST",
+              body: JSON.stringify({
+                id: parseInt(id),
+                name: name || `Page ${id}`,
+              }),
+            });
+            showSuccess("Page created");
+            loadPages();
+          } catch (error) {
+            // Error already shown
+          }
+        }
+      }
+
+      async function deletePage() {
+        if (confirm(`Are you sure you want to delete page ${currentPageId}?`)) {
+          try {
+            await apiCall(`/pages/${currentPageId}`, { method: "DELETE" });
+            showSuccess("Page deleted");
+            loadPages();
+            document.getElementById("pageContent").innerHTML =
+              '<div class="loading">Select a page to edit</div>';
+            currentPageId = null;
+          } catch (error) {
+            // Error already shown
+          }
+        }
+      }
+
+      // Initialize the application
+      updateStatus();
+      loadPages();
+
+      // Update status every 5 seconds
+      setInterval(updateStatus, 5000);
+    </script>
+  </body>
+</html>

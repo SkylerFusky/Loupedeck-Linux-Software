@@ -1,0 +1,182 @@
+{
+  "type": "module",
+  "name": "loupedeck",
+  "version": "4.2.0",
+  "description": "Loupedeck Device Interface",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "node scripts/start.cjs",
+    "dev": "nodemon index.cjs",
+    "dev:backend": "nodemon index-with-backend.cjs",
+    "backend": "node index-with-backend.cjs",
+    "migrate": "node migrate.cjs",
+    "cleanup": "node cleanup.cjs",
+    "electron": "electron .",
+    "electron:dev": "concurrently \"npm run backend\" \"wait-on http://localhost:3001 && electron .\" --kill-others-on-fail",
+    "electron:clean": "npm run cleanup && electron .",
+    "kill-backend": "node -e \"const { exec } = require('child_process'); const cmd = process.platform === 'win32' ? 'netstat -ano | findstr :3001' : 'lsof -ti:3001'; exec(cmd, (e,out) => { if(out) { const killCmd = process.platform === 'win32' ? 'taskkill /F /PID ' + out.split('\\n')[0].trim().split(/\\s+/).pop() : 'kill -9 ' + out.trim(); exec(killCmd, () => console.log('Killed existing backend')); }});\"",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "dist": "npm run build:win && npm run build:linux"
+  },
+  "ignore": [
+    "node_modules",
+    "data"
+  ],
+  "files": [
+    "index.js",
+    "device.js",
+    "discovery.js",
+    "constants.js",
+    "parser.js",
+    "util.js",
+    "connections"
+  ],
+  "dependencies": {
+    "bcrypt": "^5.1.0",
+    "color-rgba": "^2.4.0",
+    "cors": "^2.8.5",
+    "events": "^3.3.0",
+    "express": "^4.21.2",
+    "js-yaml": "^4.1.0",
+    "read-yaml-file": "^2.1.0",
+    "ws": "^8.12.1"
+  },
+  "peerDependenciesMeta": {
+    "canvas": {
+      "optional": true
+    }
+  },
+  "jest": {
+    "collectCoverage": true,
+    "coverageReporters": [
+      "text"
+    ],
+    "verbose": true
+  },
+  "keywords": [
+    "loupedeck",
+    "device",
+    "hardware",
+    "interface",
+    "controller",
+    "websocket"
+  ],
+  "browser": {
+    "serialport": false,
+    "ws": false
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/foxxyz/loupedeck"
+  },
+  "author": "Ivo Janssen <hello@ivo.la>",
+  "license": "MIT",
+  "eslintConfig": {
+    "env": {
+      "es6": true,
+      "node": true,
+      "jest/globals": true
+    },
+    "extends": [
+      "@appliedminds"
+    ],
+    "plugins": [
+      "jest"
+    ]
+  },
+  "engines": {
+    "node": ">=14"
+  },
+  "homepage": "./",
+  "build": {
+    "appId": "com.loupedeck.controller",
+    "productName": "Loupedeck Controller",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "backend/**/*",
+      "functions/**/*",
+      "connections/**/*",
+      "utils/**/*",
+      "pages/**/*",
+      "assets/**/*",
+      "public/**/*",
+      "electron/**/*",
+      "index-with-backend.cjs",
+      "migrate.cjs",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "index-with-backend.cjs",
+        "to": "index-with-backend.cjs"
+      },
+      {
+        "from": "backend",
+        "to": "backend"
+      },
+      {
+        "from": "functions",
+        "to": "functions"
+      },
+      {
+        "from": "connections",
+        "to": "connections"
+      },
+      {
+        "from": "utils",
+        "to": "utils"
+      },
+      {
+        "from": "assets",
+        "to": "assets"
+      }
+    ],
+    "asarUnpack": [
+      "index-with-backend.cjs",
+      "migrate.cjs",
+      "backend/**/*",
+      "functions/**/*",
+      "connections/**/*",
+      "utils/**/*",
+      "pages/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets"
+      }
+    ],
+    "nodeGypRebuild": false,
+    "buildDependenciesFromSource": false,
+    "win": {
+      "target": "nsis",
+      "icon": "electron/icon.ico"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "electron/icon.png",
+      "category": "Utility"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "devDependencies": {
+    "@appliedminds/eslint-config": "^1.5.0",
+    "concurrently": "^8.2.2",
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3",
+    "eslint": "^8.34.0",
+    "eslint-plugin-jest": "^27.2.1",
+    "jest": "^29.4.3",
+    "wait-on": "^7.2.0"
+  }
+}
